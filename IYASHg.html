@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OpenGameHub - Offline browser games">
+<title>OpenGameHub 🎮</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+header{
+    text-align:center;
+    margin:20px auto 35px;
+}
+
+header h1{
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+header p{
+    color:#cbd5e1;
+}
+
+.games{
+    max-width:1100px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:18px;
+    padding:25px;
+    text-align:center;
+    transition:.2s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    border-color:#64748b;
+}
+
+.icon{
+    font-size:50px;
+    margin-bottom:15px;
+}
+
+.card h2{
+    margin-bottom:10px;
+}
+
+.card p{
+    color:#cbd5e1;
+    min-height:48px;
+    margin-bottom:18px;
+    line-height:1.5;
+}
+
+button{
+    border:0;
+    border-radius:10px;
+    padding:11px 18px;
+    background:#3b82f6;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    margin:5px;
+}
+
+button:hover{
+    background:#2563eb;
+    transform:scale(1.03);
+}
+
+#homeScreen.hidden{
+    display:none;
+}
+
+#gameScreen{
+    display:none;
+    max-width:850px;
+    margin:auto;
+    text-align:center;
+}
+
+#gameScreen.active{
+    display:block;
+}
+
+.gameBox{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:18px;
+    padding:30px;
+    margin-top:15px;
+}
+
+.back{
+    background:#475569;
+}
+
+input{
+    padding:12px;
+    border:0;
+    border-radius:8px;
+    width:160px;
+    text-align:center;
+    margin:10px;
+}
+
+.result{
+    min-height:30px;
+    margin-top:20px;
+    color:#facc15;
+    font-size:18px;
+    line-height:1.5;
+}
+
+.ttt{
+    display:grid;
+    grid-template-columns:repeat(3,80px);
+    gap:8px;
+    justify-content:center;
+    margin:20px;
+}
+
+.ttt button{
+    width:80px;
+    height:80px;
+    font-size:30px;
+    margin:0;
+}
+
+.memory{
+    display:grid;
+    grid-template-columns:repeat(4,70px);
+    gap:8px;
+    justify-content:center;
+    margin:20px;
+}
+
+.memory button{
+    width:70px;
+    height:70px;
+    font-size:25px;
+    margin:0;
+}
+
+canvas{
+    background:#020617;
+    border-radius:10px;
+    max-width:100%;
+    margin:20px auto;
+}
+
+.board2048{
+    display:grid;
+    grid-template-columns:repeat(4,70px);
+    gap:8px;
+    justify-content:center;
+    margin:20px;
+}
+
+.tile{
+    width:70px;
+    height:70px;
+    background:#475569;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.iyAnswers{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    margin-top:25px;
+}
+
+.iyAnswers button{
+    min-width:130px;
+}
+
+.progress{
+    height:10px;
+    background:#334155;
+    border-radius:10px;
+    margin:20px auto;
+    max-width:500px;
+    overflow:hidden;
+}
+
+.progressBar{
+    height:100%;
+    width:0%;
+    background:#3b82f6;
+    transition:.3s;
+}
+
+.characterGuess{
+    font-size:30px;
+    margin:25px;
+}
+
+footer{
+    text-align:center;
+    color:#64748b;
+    margin:50px 0 20px;
+}
+
+@media(max-width:600px){
+    header h1{
+        font-size:30px;
+    }
+
+    body{
+        padding:12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="homeScreen">
+
+<header>
+    <h1>🎮 OpenGameHub</h1>
+    <p>Free • Offline • No Internet Required</p>
+</header>
+
+<div class="games">
+
+<!-- 1 -->
+<div class="card">
+    <div class="icon">🔢</div>
+    <h2>Guess the Number</h2>
+    <p>Guess a number from 1 to 45.</p>
+    <button onclick="openGame('guess')">Play</button>
+</div>
+
+<!-- 2 -->
+<div class="card">
+    <div class="icon">🐍</div>
+    <h2>Snake</h2>
+    <p>Eat food, cross boundaries and avoid your body.</p>
+    <button onclick="openGame('snake')">Play</button>
+</div>
+
+<!-- 3 -->
+<div class="card">
+    <div class="icon">❌⭕</div>
+    <h2>Tic-Tac-Toe</h2>
+    <p>Play the classic X and O game.</p>
+    <button onclick="openGame('ttt')">Play</button>
+</div>
+
+<!-- 4 -->
+<div class="card">
+    <div class="icon">✊</div>
+    <h2>Rock Paper Scissors</h2>
+    <p>Battle against the computer.</p>
+    <button onclick="openGame('rps')">Play</button>
+</div>
+
+<!-- 5 -->
+<div class="card">
+    <div class="icon">⚡</div>
+    <h2>Click Challenge</h2>
+    <p>Click the button 20 times.</p>
+    <button onclick="openGame('click')">Play</button>
+</div>
+
+<!-- 6 -->
+<div class="card">
+    <div class="icon">🧠</div>
+    <h2>Memory Match</h2>
+    <p>Find every matching pair.</p>
+    <button onclick="openGame('memory')">Play</button>
+</div>
+
+<!-- 7 -->
+<div class="card">
+    <div class="icon">🎯</div>
+    <h2>Reaction Test</h2>
+    <p>Test your reaction speed.</p>
+    <button onclick="openGame('reaction')">Play</button>
+</div>
+
+<!-- 8 -->
+<div class="card">
+    <div class="icon">🔢</div>
+    <h2>2048</h2>
+    <p>Combine numbers and reach 2048.</p>
+    <button onclick="openGame('2048')">Play</button>
+</div>
+
+<!-- 9 -->
+<div class="card">
+    <div class="icon">🏎️</div>
+    <h2>Car Racer</h2>
+    <p>Dodge traffic and survive.</p>
+    <button onclick="openGame('racer')">Play</button>
+</div>
+
+<!-- 10 -->
+<div class="card">
+    <div class="icon">🔮</div>
+    <h2>IY Character Guess</h2>
+    <p>Think of a character and let IY try to guess it.</p>
+    <button onclick="openGame('iy')">Play</button>
+</div>
+
+</div>
+</div>
+
+
+<div id="gameScreen">
+
+<button class="back" onclick="goHome()">← Back to Games</button>
+
+<div id="gameContent" class="gameBox"></div>
+
+</div>
+
+
+<footer>
+    OpenGameHub © 2026 • Works Offline
+</footer>
+
+
+<script>
+
+/* =====================================================
+   GENERAL GAME SYSTEM
+===================================================== */
+
+const homeScreen=document.getElementById("homeScreen");
+const gameScreen=document.getElementById("gameScreen");
+const gameContent=document.getElementById("gameContent");
+
+function openGame(game){
+
+    homeScreen.classList.add("hidden");
+    gameScreen.classList.add("active");
+    gameContent.innerHTML="";
+
+    if(game==="guess") guessGame();
+    else if(game==="snake") snakeGame();
+    else if(game==="ttt") ticTacToe();
+    else if(game==="rps") rpsGame();
+    else if(game==="click") clickGame();
+    else if(game==="memory") memoryGame();
+    else if(game==="reaction") reactionGame();
+    else if(game==="2048") game2048();
+    else if(game==="racer") racerGame();
+    else if(game==="iy") iyGame();
+}
+
+function goHome(){
+
+    gameScreen.classList.remove("active");
+    homeScreen.classList.remove("hidden");
+    gameContent.innerHTML="";
+
+}
+
+
+/* =====================================================
+   1. GUESS NUMBER
+===================================================== */
+
+function guessGame(){
+
+    let secret=Math.floor(Math.random()*45)+1;
+    let attempts=0;
+
+    gameContent.innerHTML=`
+        <h2>🔢 Guess the Number</h2>
+        <p>Guess a number between 1 and 45.</p>
+
+        <input id="guessInput"
+        type="number"
+        min="1"
+        max="45"
+        placeholder="1-45">
+
+        <br>
+
+        <button onclick="makeGuess()">Guess</button>
+        <button onclick="guessGame()">New Game</button>
+
+        <div id="guessResult" class="result"></div>
+    `;
+
+    window.makeGuess=function(){
+
+        const value=Number(
+            document.getElementById("guessInput").value
+        );
+
+        const result=document.getElementById("guessResult");
+
+        if(!Number.isInteger(value)||value<1||value>45){
+            result.textContent="Enter a number from 1 to 45.";
+            return;
+        }
+
+        attempts++;
+
+        if(value===secret){
+            result.textContent=
+                "🎉 Correct! You needed "+attempts+" attempts.";
+        }
+        else if(value<secret){
+            result.textContent="⬆️ Too low!";
+        }
+        else{
+            result.textContent="⬇️ Too high!";
+        }
+    };
+}
+
+
+/* =====================================================
+   2. SNAKE
+===================================================== */
+
+function snakeGame(){
+
+    gameContent.innerHTML=`
+        <h2>🐍 Snake</h2>
+
+        <p>
+        Arrow Keys / WASD • Boundary Wrap •
+        Body Collision
+        </p>
+
+        <canvas id="snakeCanvas"
+        width="500"
+        height="500"></canvas>
+
+        <br>
+
+        <button onclick="startSnake()">Start / Restart</button>
+
+        <div id="snakeScore" class="result">
+        Score: 0
+        </div>
+    `;
+
+    window.startSnake=function(){
+
+        const canvas=document.getElementById("snakeCanvas");
+        const ctx=canvas.getContext("2d");
+
+        const cells=25;
+        const size=20;
+
+        let snake=[
+            {x:12,y:12},
+            {x:11,y:12},
+            {x:10,y:12}
+        ];
+
+        let direction="right";
+        let nextDirection="right";
+        let score=0;
+        let food=newFood();
+        let running=true;
+
+        function newFood(){
+
+            let position;
+
+            do{
+                position={
+                    x:Math.floor(Math.random()*cells),
+                    y:Math.floor(Math.random()*cells)
+                };
+            }
+            while(
+                snake.some(
+                    part=>part.x===position.x&&part.y===position.y
+                )
+            );
+
+            return position;
+        }
+
+        function draw(){
+
+            ctx.fillStyle="#020617";
+            ctx.fillRect(0,0,500,500);
+
+            ctx.fillStyle="#ef4444";
+
+            ctx.fillRect(
+                food.x*size,
+                food.y*size,
+                size,
+                size
+            );
+
+            snake.forEach((part,index)=>{
+
+                ctx.fillStyle=
+                    index===0 ? "#86efac" : "#22c55e";
+
+                ctx.fillRect(
+                    part.x*size+2,
+                    part.y*size+2,
+                    size-4,
+                    size-4
+                );
+            });
+        }
+
+        function update(){
+
+            if(!running) return;
+
+            direction=nextDirection;
+
+            let head={
+                x:snake[0].x,
+                y:snake[0].y
+            };
+
+            if(direction==="up") head.y--;
+            if(direction==="down") head.y++;
+            if(direction==="left") head.x--;
+            if(direction==="right") head.x++;
+
+            /* Boundary crossing */
+
+            head.x=(head.x+cells)%cells;
+            head.y=(head.y+cells)%cells;
+
+            /* Body collision */
+
+            if(
+                snake.some(
+                    part=>part.x===head.x&&part.y===head.y
+                )
+            ){
+
+                running=false;
+
+                clearInterval(timer);
+
+                alert("🐍 Game Over! Score: "+score);
+
+                return;
+            }
+
+            snake.unshift(head);
+
+            if(head.x===food.x&&head.y===food.y){
+
+                score++;
+
+                document.getElementById(
+                    "snakeScore"
+                ).textContent="Score: "+score;
+
+                food=newFood();
+
+            }
+            else{
+                snake.pop();
+            }
+
+            draw();
+        }
+
+        window.onkeydown=function(event){
+
+            const key=event.key.toLowerCase();
+
+            if(
+                (key==="arrowup"||key==="w")&&
+                direction!=="down"
+            )
+                nextDirection="up";
+
+            if(
+                (key==="arrowdown"||key==="s")&&
+                direction!=="up"
+            )
+                nextDirection="down";
+
+            if(
+                (key==="arrowleft"||key==="a")&&
+                direction!=="right"
+            )
+                nextDirection="left";
+
+            if(
+                (key==="arrowright"||key==="d")&&
+                direction!=="left"
+            )
+                nextDirection="right";
+        };
+
+        const timer=setInterval(update,110);
+
+        draw();
+    };
+}
+
+
+/* =====================================================
+   3. TIC TAC TOE
+===================================================== */
+
+function ticTacToe(){
+
+    let board=Array(9).fill("");
+    let player="X";
+    let finished=false;
+
+    gameContent.innerHTML=`
+        <h2>❌⭕ Tic-Tac-Toe</h2>
+
+        <p id="tttStatus">Player X's turn</p>
+
+        <div id="tttBoard" class="ttt"></div>
+
+        <button onclick="ticTacToe()">New Game</button>
+    `;
+
+    const boardElement=document.getElementById("tttBoard");
+
+    function render(){
+
+        boardElement.innerHTML="";
+
+        board.forEach((value,index)=>{
+
+            const button=document.createElement("button");
+
+            button.textContent=value;
+
+            button.onclick=function(){
+                move(index);
+            };
+
+            boardElement.appendChild(button);
+        });
+    }
+
+    function move(index){
+
+        if(finished||board[index]) return;
+
+        board[index]=player;
+
+        const wins=[
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+
+        const won=wins.some(combo=>
+            board[combo[0]] &&
+            board[combo[0]]===board[combo[1]] &&
+            board[combo[1]]===board[combo[2]]
+        );
+
+        if(won){
+
+            document.getElementById("tttStatus").textContent=
+                "🏆 Player "+player+" wins!";
+
+            finished=true;
+        }
+        else if(board.every(Boolean)){
+
+            document.getElementById("tttStatus").textContent=
+                "🤝 Draw!";
+
+            finished=true;
+        }
+        else{
+
+            player=player==="X"?"O":"X";
+
+            document.getElementById("tttStatus").textContent=
+                "Player "+player+"'s turn";
+        }
+
+        render();
+    }
+
+    render();
+}
+
+
+/* =====================================================
+   4. ROCK PAPER SCISSORS
+===================================================== */
+
+function rpsGame(){
+
+    gameContent.innerHTML=`
+        <h2>✊ Rock Paper Scissors</h2>
+
+        <button onclick="playRPS('rock')">✊ Rock</button>
+        <button onclick="playRPS('paper')">✋ Paper</button>
+        <button onclick="playRPS('scissors')">✌️ Scissors</button>
+
+        <div id="rpsResult" class="result"></div>
+    `;
+
+    window.playRPS=function(player){
+
+        const choices=["rock","paper","scissors"];
+
+        const computer=
+            choices[Math.floor(Math.random()*3)];
+
+        let result;
+
+        if(player===computer)
+            result="🤝 Draw!";
+
+        else if(
+            (player==="rock"&&computer==="scissors")||
+            (player==="paper"&&computer==="rock")||
+            (player==="scissors"&&computer==="paper")
+        )
+            result="🎉 You win!";
+
+        else
+            result="💻 Computer wins!";
+
+        document.getElementById("rpsResult").textContent=
+            "Computer chose "+computer+". "+result;
+    };
+}
+
+
+/* =====================================================
+   5. CLICK CHALLENGE
+===================================================== */
+
+function clickGame(){
+
+    let clicks=0;
+
+    gameContent.innerHTML=`
+        <h2>⚡ Click Challenge</h2>
+        <p>Click 20 times.</p>
+
+        <button id="clickButton">CLICK!</button>
+
+        <div id="clickResult" class="result">
+        0 / 20
+        </div>
+    `;
+
+    document.getElementById("clickButton").onclick=function(){
+
+        clicks++;
+
+        document.getElementById("clickResult").textContent=
+            clicks+" / 20";
+
+        if(clicks>=20){
+            document.getElementById("clickResult").textContent=
+                "🏆 Challenge completed!";
+        }
+    };
+}
+
+
+/* =====================================================
+   6. MEMORY
+===================================================== */
+
+function memoryGame(){
+
+    const symbols=[
+        "🍎","🍎",
+        "🚀","🚀",
+        "🐶","🐶",
+        "⚽","⚽",
+        "⭐","⭐",
+        "🎮","🎮"
+    ].sort(()=>Math.random()-.5);
+
+    let first=null;
+    let second=null;
+    let locked=false;
+    let matched=[];
+
+    gameContent.innerHTML=`
+        <h2>🧠 Memory Match</h2>
+
+        <div id="memoryBoard" class="memory"></div>
+
+        <div id="memoryResult" class="result">
+        Find all pairs.
+        </div>
+    `;
+
+    const board=document.getElementById("memoryBoard");
+
+    function render(){
+
+        board.innerHTML="";
+
+        symbols.forEach((symbol,index)=>{
+
+            const button=document.createElement("button");
+
+            if(
+                matched.includes(index)||
+                index===first||
+                index===second
+            )
+                button.textContent=symbol;
+            else
+                button.textContent="❓";
+
+            button.onclick=function(){
+                choose(index);
+            };
+
+            board.appendChild(button);
+        });
+    }
+
+    function choose(index){
+
+        if(
+            locked||
+            matched.includes(index)||
+            index===first
+        )
+            return;
+
+        if(first===null){
+
+            first=index;
+            render();
+            return;
+        }
+
+        second=index;
+        render();
+
+        if(symbols[first]===symbols[second]){
+
+            matched.push(first,second);
+
+            first=null;
+            second=null;
+
+            render();
+
+            if(matched.length===symbols.length)
+                document.getElementById("memoryResult").textContent=
+                    "🏆 You found every pair!";
+        }
+        else{
+
+            locked=true;
+
+            setTimeout(()=>{
+
+                first=null;
+                second=null;
+                locked=false;
+
+                render();
+
+            },700);
+        }
+    }
+
+    render();
+}
+
+
+/* =====================================================
+   7. REACTION TEST
+===================================================== */
+
+function reactionGame(){
+
+    gameContent.innerHTML=`
+        <h2>🎯 Reaction Test</h2>
+
+        <p>
+        Click START and wait for the button to turn green.
+        </p>
+
+        <button id="reactionButton">START</button>
+
+        <div id="reactionResult" class="result"></div>
+    `;
+
+    const button=document.getElementById("reactionButton");
+    const result=document.getElementById("reactionResult");
+
+    let ready=false;
+    let startTime;
+    let timer;
+
+    button.onclick=function(){
+
+        if(!ready){
+
+            button.textContent="WAIT...";
+            button.style.background="#dc2626";
+
+            timer=setTimeout(()=>{
+
+                ready=true;
+                startTime=performance.now();
+
+                button.textContent="CLICK!";
+                button.style.background="#16a34a";
+
+            },1000+Math.random()*2500);
+
+        }
+        else{
+
+            const time=Math.round(
+                performance.now()-startTime
+            );
+
+            result.textContent=
+                "⚡ Your reaction time: "+time+" ms";
+
+            ready=false;
+
+            button.textContent="START";
+            button.style.background="";
+        }
+    };
+}
+
+
+/* =====================================================
+   8. 2048
+===================================================== */
+
+function game2048(){
+
+    let grid=Array.from(
+        {length:4},
+        ()=>Array(4).fill(0)
+    );
+
+    let score=0;
+
+    gameContent.innerHTML=`
+        <h2>🔢 2048</h2>
+
+        <p>Use the Arrow Keys.</p>
+
+        <div id="score2048" class="result">
+        Score: 0
+        </div>
+
+        <div id="board2048" class="board2048"></div>
+
+        <button onclick="restart2048()">New Game</button>
+    `;
+
+    function addTile(){
+
+        const empty=[];
+
+        for(let r=0;r<4;r++)
+            for(let c=0;c<4;c++)
+                if(grid[r][c]===0)
+                    empty.push([r,c]);
+
+        if(!empty.length) return;
+
+        const position=
+            empty[Math.floor(Math.random()*empty.length)];
+
+        grid[position[0]][position[1]]=
+            Math.random()<.9?2:4;
+    }
+
+    function slide(row){
+
+        row=row.filter(n=>n!==0);
+
+        for(let i=0;i<row.length-1;i++){
+
+            if(row[i]===row[i+1]){
+
+                row[i]*=2;
+                score+=row[i];
+
+                row.splice(i+1,1);
+            }
+        }
+
+        while(row.length<4)
+            row.push(0);
+
+        return row;
+    }
+
+    function move(direction){
+
+        const old=JSON.stringify(grid);
+
+        if(direction==="left"){
+
+            for(let r=0;r<4;r++)
+                grid[r]=slide(grid[r]);
+        }
+
+        if(direction==="right"){
+
+            for(let r=0;r<4;r++)
+                grid[r]=slide(
+                    grid[r].slice().reverse()
+                ).reverse();
+        }
+
+        if(direction==="up"){
+
+            for(let c=0;c<4;c++){
+
+                let column=[];
+
+                for(let r=0;r<4;r++)
+                    column.push(grid[r][c]);
+
+                column=slide(column);
+
+                for(let r=0;r<4;r++)
+                    grid[r][c]=column[r];
+            }
+        }
+
+        if(direction==="down"){
+
+            for(let c=0;c<4;c++){
+
+                let column=[];
+
+                for(let r=3;r>=0;r--)
+                    column.push(grid[r][c]);
+
+                column=slide(column);
+
+                for(let r=3;r>=0;r--)
+                    grid[r][c]=column[3-r];
+            }
+        }
+
+        if(JSON.stringify(grid)!==old)
+            addTile();
+
+        render();
+    }
+
+    function render(){
+
+        const board=document.getElementById("board2048");
+
+        board.innerHTML="";
+
+        grid.flat().forEach(value=>{
+
+            const tile=document.createElement("div");
+
+            tile.className="tile";
+            tile.textContent=value||"";
+
+            board.appendChild(tile);
+        });
+
+        document.getElementById("score2048").textContent=
+            "Score: "+score;
+    }
+
+    window.restart2048=function(){
+
+        grid=Array.from(
+            {length:4},
+            ()=>Array(4).fill(0)
+        );
+
+        score=0;
+
+        addTile();
+        addTile();
+
+        render();
+    };
+
+    window.onkeydown=function(event){
+
+        const keys={
+            ArrowUp:"up",
+            ArrowDown:"down",
+            ArrowLeft:"left",
+            ArrowRight:"right"
+        };
+
+        if(keys[event.key]){
+
+            event.preventDefault();
+
+            move(keys[event.key]);
+        }
+    };
+
+    restart2048();
+}
+
+
+/* =====================================================
+   9. CAR RACER
+===================================================== */
+
+function racerGame(){
+
+    gameContent.innerHTML=`
+        <h2>🏎️ Car Racer</h2>
+
+        <p>Use LEFT and RIGHT arrow keys.</p>
+
+        <canvas
+        id="racerCanvas"
+        width="400"
+        height="600">
+        </canvas>
+
+        <br>
+
+        <button onclick="startRacer()">
+        Start / Restart
+        </button>
+
+        <div id="racerScore" class="result">
+        Score: 0
+        </div>
+    `;
+
+    window.startRacer=function(){
+
+        const canvas=document.getElementById("racerCanvas");
+        const ctx=canvas.getContext("2d");
+
+        let playerX=175;
+        let enemies=[];
+        let score=0;
+        let running=true;
+
+        function draw(){
+
+            ctx.fillStyle="#334155";
+            ctx.fillRect(0,0,400,600);
+
+            ctx.strokeStyle="white";
+            ctx.lineWidth=5;
+            ctx.setLineDash([25,25]);
+
+            ctx.beginPath();
+            ctx.moveTo(200,0);
+            ctx.lineTo(200,600);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+
+            ctx.fillStyle="#38bdf8";
+            ctx.fillRect(playerX,520,50,80);
+
+            ctx.fillStyle="#ef4444";
+
+            enemies.forEach(enemy=>{
+                ctx.fillRect(enemy.x,enemy.y,50,80);
+            });
+        }
+
+        function update(){
+
+            if(!running) return;
+
+            enemies.forEach(enemy=>{
+                enemy.y+=5;
+            });
+
+            enemies=enemies.filter(
+                enemy=>enemy.y<650
+            );
+
+            if(Math.random()<.025){
+
+                enemies.push({
+                    x:Math.random()*350,
+                    y:-80
+                });
+            }
+
+            for(const enemy of enemies){
+
+                if(
+                    playerX<enemy.x+50&&
+                    playerX+50>enemy.x&&
+                    520<enemy.y+80&&
+                    600>enemy.y
+                ){
+
+                    running=false;
+
+                    alert(
+                        "💥 Game Over! Score: "+score
+                    );
+
+                    break;
+                }
+            }
+
+            score++;
+
+            document.getElementById("racerScore").textContent=
+                "Score: "+score;
+
+            draw();
+        }
+
+        window.onkeydown=function(event){
+
+            if(event.key==="ArrowLeft")
+                playerX-=20;
+
+            if(event.key==="ArrowRight")
+                playerX+=20;
+
+            playerX=Math.max(
+                0,
+                Math.min(350,playerX)
+            );
+        };
+
+        const timer=setInterval(update,30);
+
+        draw();
+    };
+}
+
+
+/* =====================================================
+   10. IY AKINATOR-STYLE CHARACTER GUESSER
+===================================================== */
+
+/*
+    This is an original Akinator-style system.
+    It does NOT use Akinator's proprietary database.
+
+    The database below contains representative characters.
+    The system can be expanded to thousands of entries
+    by adding more character objects with the same fields.
+*/
+
+const iyCharacters=[
+
+{
+name:"Spider-Man",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:true,
+dc:false,
+game:false,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Batman",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:true,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Superman",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:true,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Iron Man",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:true,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Hulk",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:true,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Thor",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:true,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Captain America",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:true,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Wonder Woman",
+gender:"female",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:true,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Joker",
+gender:"male",
+real:false,
+hero:false,
+villain:true,
+anime:false,
+marvel:false,
+dc:true,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Goku",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:true,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Naruto",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:true,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Sasuke",
+gender:"male",
+real:false,
+hero:false,
+villain:false,
+anime:true,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Doraemon",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:true,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Pikachu",
+gender:"unknown",
+real:false,
+hero:true,
+villain:false,
+anime:true,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Harry Potter",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:false,
+human:true
+},
+
+{
+name:"Sherlock Holmes",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"James Bond",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"MS Dhoni",
+gender:"male",
+real:true,
+hero:false,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:false,
+movie:false,
+tv:true,
+human:true
+},
+
+{
+name:"Virat Kohli",
+gender:"male",
+real:true,
+hero:false,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:false,
+movie:false,
+tv:true,
+human:true
+},
+
+{
+name:"Cristiano Ronaldo",
+gender:"male",
+real:true,
+hero:false,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:false,
+tv:true,
+human:true
+},
+
+{
+name:"Lionel Messi",
+gender:"male",
+real:true,
+hero:false,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:false,
+tv:true,
+human:true
+},
+
+{
+name:"Taylor Swift",
+gender:"female",
+real:true,
+hero:false,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:false,
+movie:false,
+tv:true,
+human:true
+},
+
+{
+name:"Shah Rukh Khan",
+gender:"male",
+real:true,
+hero:false,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:false,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Tom Cruise",
+gender:"male",
+real:true,
+hero:false,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Elsa",
+gender:"female",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:false,
+human:false
+},
+
+{
+name:"Mickey Mouse",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"SpongeBob",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Mario",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:true
+},
+
+{
+name:"Sonic",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:true,
+tv:true,
+human:false
+},
+
+{
+name:"Kratos",
+gender:"male",
+real:false,
+hero:true,
+villain:false,
+anime:false,
+marvel:false,
+dc:false,
+game:true,
+movie:false,
+tv:false,
+human:false
+}
+
+];
+
+
+/*
+    Question system.
+*/
+
+const iyQuestions=[
+
+{
+text:"Is your character real?",
+property:"real"
+},
+
+{
+text:"Is your character male?",
+property:"gender",
+value:"male"
+},
+
+{
+text:"Is your character female?",
+property:"gender",
+value:"female"
+},
+
+{
+text:"Is your character a hero?",
+property:"hero"
+},
+
+{
+text:"Is your character a villain?",
+property:"villain"
+},
+
+{
+text:"Is your character from anime?",
+property:"anime"
+},
+
+{
+text:"Is your character from Marvel?",
+property:"marvel"
+},
+
+{
+text:"Is your character from DC?",
+property:"dc"
+},
+
+{
+text:"Is your character associated with video games?",
+property:"game"
+},
+
+{
+text:"Has your character appeared in movies?",
+property:"movie"
+},
+
+{
+text:"Has your character appeared on television?",
+property:"tv"
+},
+
+{
+text:"Is your character human?",
+property:"human"
+}
+
+];
+
+
+function iyGame(){
+
+    let candidates=[...iyCharacters];
+
+    let questionIndex=0;
+
+    let answers=0;
+
+    gameContent.innerHTML=`
+        <h2>🔮 IY Character Guess</h2>
+
+        <p>
+        Think of a character.
+        IY will ask questions and try to identify them.
+        </p>
+
+        <div class="progress">
+            <div id="iyProgress"
+            class="progressBar"></div>
+        </div>
+
+        <h3 id="iyQuestion">
+        Loading...
+        </h3>
+
+        <div class="iyAnswers">
+
+            <button onclick="iyAnswer('yes')">
+            ✅ Yes
+            </button>
+
+            <button onclick="iyAnswer('probably')">
+            👍 Probably
+            </button>
+
+            <button onclick="iyAnswer('unknown')">
+            ❓ Don't Know
+            </button>
+
+            <button onclick="iyAnswer('probablyNot')">
+            👎 Probably Not
+            </button>
+
+            <button onclick="iyAnswer('no')">
+            ❌ No
+            </button>
+
+        </div>
+
+        <div
+        id="iyResult"
+        class="result">
+        </div>
+    `;
+
+    function getScore(character,question,answer){
+
+        const actual=
+            question.value !== undefined
+            ? character[question.property]===question.value
+            : character[question.property]===true;
+
+        if(answer==="yes")
+            return actual ? 2 : -2;
+
+        if(answer==="no")
+            return actual ? -2 : 2;
+
+        if(answer==="probably")
+            return actual ? 1 : -1;
+
+        if(answer==="probablyNot")
+            return actual ? -1 : 1;
+
+        return 0;
+    }
+
+
+    function askQuestion(){
+
+        if(
+            candidates.length<=1||
+            questionIndex>=iyQuestions.length
+        ){
+
+            showGuess();
+
+            return;
+        }
+
+        const question=
+            iyQuestions[questionIndex];
+
+        document.getElementById(
+            "iyQuestion"
+        ).textContent=question.text;
+
+        document.getElementById(
+            "iyProgress"
+        ).style.width=
+            ((questionIndex+1)/
+            iyQuestions.length*100)+"%";
+    }
+
+
+    window.iyAnswer=function(answer){
+
+        const question=
+            iyQuestions[questionIndex];
+
+        candidates.sort(
+            (a,b)=>
+                getScore(b,question,answer)-
+                getScore(a,question,answer)
+        );
+
+        /*
+            Remove characters that strongly contradict
+            the answer, while keeping uncertain answers.
+        */
+
+        if(answer==="yes"){
+
+            candidates=
+                candidates.filter(
+                    character=>
+                    getScore(
+                        character,
+                        question,
+                        answer
+                    )>=0
+                );
+
+        }
+
+        if(answer==="no"){
+
+            candidates=
+                candidates.filter(
+                    character=>
+                    getScore(
+                        character,
+                        question,
+                        answer
+                    )>=0
+                );
+
+        }
+
+        if(candidates.length===0){
+
+            candidates=[...iyCharacters];
+
+        }
+
+        questionIndex++;
+        answers++;
+
+        askQuestion();
+    };
+
+
+    function showGuess(){
+
+        if(candidates.length===0){
+
+            document.getElementById(
+                "iyResult"
+            ).textContent=
+                "I couldn't identify the character.";
+
+            return;
+        }
+
+        const guess=candidates[0];
+
+        document.getElementById(
+            "iyQuestion"
+        ).textContent=
+            "🎯 IY's Guess";
+
+        document.querySelector(
+            ".iyAnswers"
+        ).innerHTML="";
+
+        document.getElementById(
+            "iyResult"
+        ).innerHTML=`
+
+            <div class="characterGuess">
+                🔮 ${guess.name}
+            </div>
+
+            <p>
+                I considered ${candidates.length}
+                possible character(s).
+            </p>
+
+            <br>
+
+            <button onclick="iyGame()">
+                🔄 Play Again
+            </button>
+        `;
+    }
+
+
+    askQuestion();
+}
+
+</script>
+
+</body>
+</html>
